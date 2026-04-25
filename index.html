@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=GFS+Artemisia&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  background: #f4eee9;
+  color: #e89a76;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'GFS Artemisia', serif;
+}
+
+.container {
+  text-align: center;
+  position: relative;
+  width: 80%;
+}
+
+h1 {
+  font-size: 56px;
+  min-height: 80px;
+}
+
+p {
+  margin-top: 20px;
+  font-size: 20px;
+  min-height: 30px;
+}
+
+.buttons {
+  margin-top: 40px;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+button {
+  margin: 0 30px;
+  font-size: 22px;
+  background: none;
+  border: none;
+  color: #e89a76;
+  cursor: pointer;
+  font-family: 'GFS Artemisia', serif;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 0%;
+  height: 2px;
+  background: #e89a76;
+  transition: width 0.3s ease;
+}
+
+button:hover {
+  transform: translateY(-3px) scale(1.05);
+  color: #d87f5c;
+}
+
+button:hover::after {
+  width: 100%;
+}
+
+.fade {
+  animation: fadePage 0.8s ease;
+}
+
+@keyframes fadePage {
+  from { opacity: 0; transform: scale(0.98);} 
+  to { opacity: 1; transform: scale(1);} 
+}
+
+/* GIF FIX (remove white bg illusion) */
+.corner-top, .corner-bottom {
+  position: absolute;
+  width: 450px;
+  animation: float 4s ease-in-out infinite;
+}
+
+.corner-top {
+  top: -185px;
+  right: -300px;
+}
+
+.corner-bottom {
+  bottom: -180px;
+  left: -180px;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0);} 
+  50% { transform: translateY(-12px);} 
+}
+
+</style>
+</head>
+<body>
+
+<div class="container fade" id="page">
+  <img src="daun.gif" class="corner-top" id="topGif">
+  <img src="beruang.gif" class="corner-bottom" id="bottomGif">
+
+  <h1 id="title"></h1>
+  <p id="subtitle"></p>
+
+  <div class="buttons" id="buttons">
+    <button onclick="chooseNo()">NO</button>
+    <button onclick="chooseYes()">YES</button>
+  </div>
+</div>
+
+<script>
+let step = 0;
+
+function typeText(element, text, speed = 40) {
+  element.innerHTML = '';
+  let i = 0;
+  let interval = setInterval(() => {
+    element.innerHTML += text[i];
+    i++;
+    if (i >= text.length) clearInterval(interval);
+  }, speed);
+}
+
+function animateScene(titleText, subText, showButtons = true) {
+  const title = document.getElementById('title');
+  const subtitle = document.getElementById('subtitle');
+  const buttons = document.getElementById('buttons');
+  const page = document.getElementById('page');
+  const topGif = document.getElementById('topGif');
+  const bottomGif = document.getElementById('bottomGif');
+
+  // default: sembunyiin
+  topGif.style.display = 'none';
+  bottomGif.style.display = 'none';
+
+
+  buttons.style.opacity = 0;
+  page.classList.remove('fade');
+  void page.offsetWidth;
+  page.classList.add('fade');
+
+  // typing title first
+  let titleSpeed = 35;
+  let subtitleSpeed = 40;
+
+  let titleDuration = titleText.length * titleSpeed;
+
+  title.innerHTML = '';
+  subtitle.innerHTML = '';
+  typeText(title, titleText, titleSpeed);
+
+  // subtitle starts AFTER title finishes
+  setTimeout(() => {
+    typeText(subtitle, subText, subtitleSpeed);
+  }, titleDuration + 300);
+
+  // buttons appear AFTER subtitle finishes
+  let subtitleDuration = subText.length * subtitleSpeed;
+
+  if (showButtons) {
+    setTimeout(() => {
+      buttons.style.opacity = 1;
+    }, titleDuration + subtitleDuration + 800);
+  }
+
+    // cuma muncul di halaman terakhir (step 3)
+  if (step === 3) {
+    topGif.style.display = 'block';
+    bottomGif.style.display = 'block';
+  }
+}
+
+function chooseYes() {
+  if (step === 0) {
+    step = 1;
+    animateScene('Good Girl', 'ARE YOU READY?');
+  } else if (step === 1) {
+    step = 3;
+    animateScene('Take a Chance With Me', 'WILL YOU?', false);
+  }
+}
+
+function chooseNo() {
+  if (step === 0) {
+    step = 2;
+    animateScene('Yaudah Deh Mau Gimana Lagi', 'KAMU BISA KELUAR', false);
+  } else if (step === 1) {
+    step = 0;
+    start();
+  }
+}
+
+function start() {
+  step = 0;
+  animateScene('Hey, I have something to tell you...', 'WANT TO KNOW?');
+}
+
+start();
+</script>
+
+</body>
+</html>
